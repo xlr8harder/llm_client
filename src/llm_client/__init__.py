@@ -18,6 +18,7 @@ from .providers import (
     TinkerProvider,
     LocalProvider,
     CodexProvider,
+    CompactifProvider,
 )
 
 # Convenient mapping of provider names to their implementations
@@ -36,9 +37,10 @@ PROVIDER_MAP = {
     "local": LocalProvider,
     "openai_compatible": LocalProvider,
     "codex": CodexProvider,
+    "compactif": CompactifProvider,
 }
 
-__version__ = "0.1.30"
+__version__ = "0.1.31"
 
 
 def get_provider(provider_name):
@@ -81,4 +83,5 @@ __all__ = [
     "TinkerProvider",
     "LocalProvider",
     "CodexProvider",
+    "CompactifProvider",
 ]

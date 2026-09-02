@@ -25,6 +25,7 @@ A clean, modular client library for interacting with LLM providers and local Ope
 - X.AI (OpenAI-compatible)
 - Moonshot (OpenAI-compatible)
 - Stepfun (OpenAI-compatible)
+- CompactifAI (OpenAI-compatible)
 - Tinker (Sampling API via `tinker` + `tinker_cookbook`)
 - Local OpenAI-compatible servers such as vLLM, llama.cpp, or llama-cpp-python
 
@@ -64,6 +65,7 @@ export GOOGLE_AGENT_PLATFORM_PROJECT_ID="your-google-cloud-project-id"
 export GOOGLE_AGENT_PLATFORM_LOCATION="global"
 export GOOGLE_AGENT_PLATFORM_ENDPOINT="openapi"
 export XAI_API_KEY="your-xai-key"
+export COMPACTIFAI_API_KEY="your-compactif-key"
 ```
 
 To use a ChatGPT subscription through an existing Codex CLI login, select the

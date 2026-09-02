@@ -15,6 +15,7 @@ from .stepfun import StepfunProvider
 from .tinker import TinkerProvider
 from .local import LocalProvider
 from .codex import CodexProvider
+from .compactif import CompactifProvider
 from .openai_responses import OpenAIResponsesStyleProvider
 
 __all__ = [
@@ -31,5 +32,6 @@ __all__ = [
     "TinkerProvider",
     "LocalProvider",
     "CodexProvider",
+    "CompactifProvider",
     "OpenAIResponsesStyleProvider",
 ]

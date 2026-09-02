@@ -388,7 +388,16 @@ class OpenAIStyleProvider(LLMProvider):
         if "choices" in provider_response and provider_response["choices"]:
             choice = provider_response["choices"][0]
             if "message" in choice and "content" in choice["message"]:
-                standardized["content"] = choice["message"].get("content")
+                message = choice["message"]
+                standardized["content"] = message.get("content")
+                for key in (
+                    "reasoning",
+                    "reasoning_content",
+                    "reasoning_details",
+                    "thinking",
+                ):
+                    if key in message:
+                        standardized[key] = message[key]
             finish_reason = choice.get("finish_reason")
             with_finish_reason_metadata(
                 standardized,

@@ -20,6 +20,7 @@ from llm_client.providers import (
     MoonshotProvider,
     TinkerProvider,
     LocalProvider,
+    CompactifProvider,
 )
 from llm_client.providers.openai_style import OpenAIStyleProvider
 
@@ -45,6 +46,7 @@ class TestProviders(unittest.TestCase):
                 "TNGTECH_API_KEY": "mock-tngtech-key",
                 "XAI_API_KEY": "mock-xai-key",
                 "MOONSHOT_API_KEY": "mock-moonshot-key",
+                "COMPACTIFAI_API_KEY": "mock-compactif-key",
             },
         )
         self.env_patcher.start()
@@ -70,6 +72,7 @@ class TestProviders(unittest.TestCase):
             "local",
             "openai_compatible",
             "codex",
+            "compactif",
         ]
         for name in provider_names:
             provider = get_provider(name)
@@ -84,12 +87,67 @@ class TestProviders(unittest.TestCase):
         self.assertIsInstance(provider, GoogleAgentPlatformProvider)
         provider = get_provider("Local")
         self.assertIsInstance(provider, LocalProvider)
+        provider = get_provider("Compactif")
+        self.assertIsInstance(provider, CompactifProvider)
         provider = get_provider("OpenAI_Compatible")
         self.assertIsInstance(provider, LocalProvider)
 
         # Test invalid provider
         with self.assertRaises(ValueError):
             get_provider("invalid_provider")
+
+    @patch("urllib3.PoolManager.request")
+    def test_compactif_provider_translates_reasoning_controls(self, mock_request):
+        """Compactif receives its preferred chat-template reasoning control."""
+
+        class U3Resp:
+            status = 200
+            data = json.dumps(
+                {
+                    "id": "chatcmpl-compactif-1",
+                    "created": 123,
+                    "model": "quasar-438b",
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {
+                                "role": "assistant",
+                                "content": "final answer",
+                                "reasoning_content": "private reasoning",
+                            },
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 4,
+                        "completion_tokens": 8,
+                        "total_tokens": 12,
+                    },
+                }
+            ).encode("utf-8")
+
+        mock_request.return_value = U3Resp()
+        response = get_provider("compactif").make_chat_completion_request(
+            messages=[{"role": "user", "content": "hello"}],
+            model_id="quasar-438b",
+            reasoning={"enabled": True, "effort": "high"},
+        )
+
+        self.assertTrue(response.success)
+        self.assertEqual(
+            response.standardized_response["reasoning_content"], "private reasoning"
+        )
+        args, kwargs = mock_request.call_args
+        self.assertEqual(args[1], "https://api.compactif.ai/v1/chat/completions")
+        self.assertEqual(
+            kwargs["headers"]["Authorization"], "Bearer mock-compactif-key"
+        )
+        request_body = json.loads(kwargs["body"])
+        self.assertNotIn("reasoning", request_body)
+        self.assertEqual(
+            request_body["chat_template_kwargs"], {"enable_thinking": True}
+        )
+        self.assertEqual(request_body["reasoning_effort"], "high")
 
     @patch("urllib3.PoolManager.request")
     def test_local_provider_default_base_without_api_key(self, mock_request):
